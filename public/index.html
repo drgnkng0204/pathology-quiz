@@ -136,6 +136,7 @@ function h(tag,attrs,...kids){
     const v=attrs[k];
     if(k==='class')e.className=v;
     else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+    else if(k.startsWith('aria-'))e.setAttribute(k,String(!!v));
     else if(v===true)e.setAttribute(k,'');
     else if(v!==false&&v!=null)e.setAttribute(k,v);
   }
