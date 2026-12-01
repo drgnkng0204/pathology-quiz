@@ -346,7 +346,10 @@ function practiceView(){
     h('div',{class:'card',style:'margin-top:16px'},h('h2',null,'クイックスタート'),
       h('div',{class:'row'},
         h('button',{class:'btn',onclick:()=>startSession(shuffle(Q),'全問ランダム')},'全問ランダム（'+Q.length+'問）'),
-        h('button',{class:'btn',disabled:!wrongAll,onclick:()=>startSession(shuffle(Q.filter(q=>qm[q.id]&&qm[q.id][2]===2)),'間違えた問題')},'間違えた問題だけ復習（'+wrongAll+'問）'))));
+        h('button',{class:'btn',disabled:!wrongAll,onclick:()=>startSession(shuffle(Q.filter(q=>qm[q.id]&&qm[q.id][2]===2)),'間違えた問題')},'間違えた問題だけ復習（'+wrongAll+'問）'))),
+    h('div',{class:'card'},h('h2',null,'PDFダウンロード'),
+      h('p',{class:'sub',style:'margin:0 0 8px'},'印刷や紙での復習用です。'),
+      h('div',{class:'row'},[['過去問・予想問題集','pdf/kakomon_yosou.pdf'],['予想問題集（レジュメ網羅）','pdf/yosou_resume.pdf'],['授業資料の問題集','pdf/jugyo_shiryo.pdf'],['必要知識まとめ','pdf/matome_hitsuyo.pdf'],['総まとめ（レジュメ＋問題）','pdf/matome_all.pdf']].map(([t,u])=>h('a',{class:'btn',href:u,download:'',style:'text-decoration:none'},t+'（PDF）')))));
 }
 
 /* quiz */
