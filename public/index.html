@@ -49,9 +49,10 @@ nav.tabs button[aria-selected="true"]{color:var(--hema);border-bottom-color:var(
 .card h2{font-size:16px;margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 13px;font-size:14px;display:inline-flex;gap:6px;align-items:baseline}
-.chip[aria-pressed="true"]{background:var(--hema-weak);border-color:var(--hema);color:var(--hema);font-weight:700}
+.chip[aria-pressed="true"]{background:var(--hema);border-color:var(--hema);color:var(--hema-fg);font-weight:700;box-shadow:0 0 0 3px var(--hema-weak),0 0 0 5px var(--hema)}
 .chip i{font-style:normal;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.chip[aria-pressed="true"] i{color:var(--hema)}
+.chip[aria-pressed="true"] i{color:var(--hema-fg);opacity:.85}
+.chip{margin:3px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sub{color:var(--muted);font-size:13px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
