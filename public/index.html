@@ -368,6 +368,7 @@ function quizView(){
     h('button',{class:'btn sm',onclick:()=>{if(sess.res.length){view='result';render();}else{view='practice';render();}}},'中断')));
   card.append(h('div',{class:'pbar'},h('i',{style:'width:'+Math.round((sess.i+(sess.done?1:0))/total*100)+'%'})));
   card.append(h('div',{class:'stem'+(q.en?' en':'')},q.stem));
+  if(q.img)q.img.forEach(u=>card.append(h('a',{href:u,target:'_blank',rel:'noopener'},h('img',{src:u,alt:'問題の図',style:'display:block;max-width:100%;margin:0 auto 12px;border:1px solid var(--line);border-radius:8px'}))));
   if(q.k==='c'){
     const ul=h('ol',{class:'st'});
     q.st.forEach((s,i)=>{
