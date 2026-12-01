@@ -122,7 +122,7 @@ let db=null,dbState='connecting';         // connecting | live | offline
 let profiles={};                          // pid -> {name,q}
 let me=lsGet('pq_me')||'';
 let view='practice';
-let setup={src:{p:true},secs:new Set(SECS),filter:'all',order:'rand',count:20};
+let setup={src:{p:true,l:false},secs:new Set(SECS),filter:'all',order:'rand',count:20};
 let sess=null;
 let cmpSort='acc';
 const writeQ={};                          // pid -> {pending:{}, busy:false}
@@ -236,10 +236,10 @@ function stat(qmap,filterFn){
   }
   return {att,cor,solved,clear,wrong,total,acc:pct(cor,att)};
 }
-const isP=q=>q.src==='p',isH=q=>q.src==='h';
+const isP=q=>q.src==='p',isH=q=>q.src==='h',isL=q=>q.src==='l';
 
 /* ---------- pool ---------- */
-function srcOK(q){ return q.src==='p'?setup.src.p:!!setup.src[q.year]; }
+function srcOK(q){ return q.src==='p'?setup.src.p:q.src==='l'?setup.src.l:!!setup.src[q.year]; }
 function pool(){
   const qm=getQ(me);
   return Q.filter(q=>{
@@ -284,7 +284,7 @@ function header(){
   }
   return h('div',null,
     h('div',{class:'top'},
-      h('div',{class:'brand'},h('h1',null,'腫瘍病理 問題演習'),h('small',null,'病理学総論｜予想問題'+Q.filter(isP).length+'問・過去問'+Q.filter(isH).length+'問')),
+      h('div',{class:'brand'},h('h1',null,'腫瘍病理 問題演習'),h('small',null,'病理学総論｜予想問題'+Q.filter(isP).length+'問・授業資料'+Q.filter(isL).length+'問・過去問'+Q.filter(isH).length+'問')),
       who),
     dbState==='offline'||writeBlocked?h('div',{class:'banner'},writeBlocked?'共有データへの書き込みに失敗しました。記録はこの端末にのみ保存されます。':'共有データに接続できていません。記録はこの端末に保存され、接続後に同期されます。'):null,
     dbState==='connecting'?h('div',{class:'banner'},'共有データに接続中…'):null);
@@ -314,7 +314,7 @@ function srcChip(key,label,count){
 }
 function practiceView(){
   const qm=getQ(me);
-  const nP=Q.filter(isP).length;
+  const nP=Q.filter(isP).length,nL=Q.filter(isL).length;
   const wrongAll=Q.filter(q=>qm[q.id]&&qm[q.id][2]===2).length;
   const n=pool().length;
   const secCounts={};
@@ -324,8 +324,9 @@ function practiceView(){
     h('div',{class:'card'},h('h2',null,'出題する問題'),
       h('div',{class:'chips'},
         srcChip('p','予想問題',nP),
+        srcChip('l','授業資料の問題'+(Q.some(q=>isL(q)&&q.est)?'＊':''),nL),
         YEARS.map(y=>srcChip(y,'過去問 '+y+'年'+(Q.some(q=>q.year===y&&q.est)?'＊':''),Q.filter(q=>q.year===y).length))),
-      h('p',{class:'sub',style:'margin:8px 0 0'},'予想問題と過去問は別々に選べます。両方を選ぶと混ぜて出題します。＊の年度は公式の正解がなく、解答は内容から推定したものです（誤りがあるかもしれません）。')),
+      h('p',{class:'sub',style:'margin:8px 0 0'},'予想問題と過去問は別々に選べます。両方を選ぶと混ぜて出題します。＊の年度・問題は公式の正解がなく、解答は内容から推定したものです（誤りがあるかもしれません）。「授業資料の問題」は講義スライドに載っていた問題です。')),
     h('div',{class:'card'},h('h2',null,'セクション（複数選択できます）'),
       h('div',{class:'chips'},SECS.map(s=>h('button',{class:'chip','aria-pressed':setup.secs.has(s),onclick:()=>{setup.secs.has(s)?setup.secs.delete(s):setup.secs.add(s);render();}},s,h('i',null,secCounts[s]||0)))),
       h('div',{class:'row',style:'margin-top:8px'},
@@ -355,8 +356,8 @@ function optLabel(q,set){
   return set.join('・');
 }
 function srcTag(q){
-  const t=q.src==='p'?(q.sec==='症例'?'予想・症例 '+q.no:'予想 '+q.no):q.year+'年 問'+q.no;
-  return h('span',{class:'tag'+(q.src==='h'?' h':'')},t,q.est?h('small',{title:'公式の正解がないため、内容から推定した解答です'},'（推定）'):null);
+  const t=q.src==='p'?(q.sec==='症例'?'予想・症例 '+q.no:'予想 '+q.no):q.src==='l'?'授業 '+q.no:q.year+'年 問'+q.no;
+  return h('span',{class:'tag'+(q.src==='h'?' h':'')},t,q.est?h('small',{title:'資料に正解の記載がないため、内容から推定した解答です'},'（推定）'):null);
 }
 function quizView(){
   const q=sess.list[sess.i];const total=sess.list.length;
@@ -475,7 +476,7 @@ function progressView(){
     all.wrong?h('div',{class:'card'},h('h2',null,'要復習の問題 '+all.wrong+'問'),
       h('p',{class:'sub',style:'margin:0 0 8px'},'あと2回連続で正解すると解消されます。'),
       h('div',{class:'row'},h('button',{class:'btn pri',onclick:()=>startSession(shuffle(wrongList),'間違えた問題')},'復習を始める'))):null,
-    tbl('予想問題',isP),tbl('過去問題',isH),
+    tbl('予想問題',isP),tbl('授業資料の問題',isL),tbl('過去問題',isH),
     h('div',{class:'card'},h('h2',null,'過去問（年度別）'),h('div',{class:'scroll'},h('table',null,
       h('thead',null,h('tr',null,h('th',null,'年度'),h('th',{class:'n'},'解いた数'),h('th',null,'進捗'),h('th',{class:'n'},'正答率'),h('th',{class:'n'},'要復習'))),
       h('tbody',null,pastStats.map(({y,s})=>h('tr',null,h('td',null,y+'年'),h('td',{class:'n'},s.solved+'/'+s.total),h('td',null,bar(s)),h('td',{class:'n'},s.acc==null?'-':s.acc+'%'),h('td',{class:'n'},s.wrong||''))))))),
